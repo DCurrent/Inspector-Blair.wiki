@@ -21,8 +21,43 @@ Should Inspector Blair be adopted by entities without an existing space inventor
 ## Solution
 
 The solution invoked by Inspector Blair is a multifaceted approach designed to accommodate any desired workflow structure. This layout is also designed to allow falling back into a fully self-contained solution should the application be adopted by entities without an existing space inventory.
- 
-### Local Table
 
-A local table of areas is established, with sub-tables containing are attributes not available or simply not maintained in the external _UKSpace_ database. The local table 
+A local table is combined with the external _UKSpace_ at stored procedure level. 
+
+### Use Cases
+
+1. Inspection.
+    1. When creating inspections, a bar-code field will accept direct input from scan or type.
+    1. Should the use be unable to locate a scan enabled bar-code label, a search mechanism is available to allow selection from human readable drop lists. Because the area may not yet exist in local area table, the drop lists are sourced directly from _UKSpace_ database.
+    1. Once an area bar-code is entered, Inspector Blair will will query combined sources and display all pertinent information currently available.
+1. Area List
+    1. Areas in use uses a combination query to retrieve areas that already exist in the local area table, AND bar-codes that have been entered into inspections but do not yet have local areas entries.
+    1. Areas that do not yet have a local entry are highlighted, and areas of both origins may be filtered at will. 
+1. Area Entry
+    1. Because of the external area sourcing of bar-codes when entering inspections, it is not required for areas to exist in the local table before hand. This allows users to specify their own unique procedures.
+        1. Enter area information locally before inspections are made.
+        1. Enter area information after inspections are made.
+        1. Enter all areas.
+        1. Enter only known inspection areas.
+        1. Omit area for one or more inspections.
+        1. Any combination of procedures.
+
+## Structure
+
+### UK Space
+
+Note UK Space is an external database and subject to structural changes. Access via local stored procedures provide an adaptable DAL should updates break compatibility.
+
+buildings
+
+rooms *-UnitID-RoomUsage-8 usage_codes
+
+### Local
+tbl_master *-id_key-8 tbl_area
+
+tbl_area *-id_key-8 tbl_area_biological_agent
+
+tbl_area *-id_key-8 tbl_area_type
+
+tbl_area *-id_key-8 tbl_area_usage
 
